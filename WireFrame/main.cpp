@@ -124,7 +124,7 @@ class MainWindow : public BaseWindow<MainWindow>
 	void OnCreate(WPARAM wParam, LPARAM lParam);
 	void OnDestroy(WPARAM wParam, LPARAM lParam);
 
-	LPCWSTR ClassName() const {return L"Vector Dot Product";}
+	LPCWSTR ClassName() const {return L"WireFrame";}
 
     public:
 	MainWindow() : hTimer(NULL)
@@ -140,7 +140,7 @@ int APIENTRY wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow)
 {
 	MainWindow win;
 
-	if(!win.Create(L"투영 벡터"))
+	if(!win.Create(L"물체 그리기: 와이어프레임"))
 	{
 		return 0;
 	}
