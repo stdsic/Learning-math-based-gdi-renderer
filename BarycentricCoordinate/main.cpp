@@ -178,7 +178,7 @@ class MainWindow : public BaseWindow<MainWindow>
 	void OnCreate(WPARAM wParam, LPARAM lParam);
 	void OnDestroy(WPARAM wParam, LPARAM lParam);
 
-	LPCWSTR ClassName() const {return L"Vector Dot Product";}
+	LPCWSTR ClassName() const {return L"Barycentric Coordinate";}
 
     public:
 	MainWindow() : hTimer(NULL)
