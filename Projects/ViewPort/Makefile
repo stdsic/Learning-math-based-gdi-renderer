@@ -5,9 +5,9 @@ RELEASE = -static-libgcc -static-libstdc++
 OPT = -mwindows -municode
 LDLIBS = 
 
-SRCDIR = ../../../CommonUtils/src
-HDRDIR = ../../../CommonUtils/include
-OBJDIR = ../../../CommonUtils/obj
+SRCDIR = ../../CommonUtils/src
+HDRDIR = ../../CommonUtils/include
+OBJDIR = ../../CommonUtils/obj
 
 HDRS = $(notdir $(wildcard $(HDRDIR)/*.h))
 SRCS = $(notdir $(wildcard $(SRCDIR)/*.cpp))

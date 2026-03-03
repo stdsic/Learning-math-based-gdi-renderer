@@ -4,18 +4,23 @@
 
 class Scene : public GraphicsScene
 {
-    static const int nObjects = 2;
+    static const int nObjects = 1;
     Object *Objects[nObjects];
+
+    CameraObject MainCamera;
 
 	BOOL CreateDeviceIndependentResources() { return TRUE; }
 	BOOL CreateDeviceDependentResources();
 	void DiscardDeviceIndependentResources() { }
 	void DiscardDeviceDependentResources();
 
-    public:
+public:
     Scene()
     {
-
+        for(int i=0; i<nObjects; i++)
+        {
+            Objects[i] = new Object(Object::Rectangle);
+        }
     }
 
     ~Scene()
@@ -29,10 +34,14 @@ class Scene : public GraphicsScene
         }
     }
 
-    public:
+public:
     void Update();
 	void RenderScene(HWND hWnd, HDC hdc);
     void CalculateLayout();
+
+public:
+    CameraObject& GetMainCamera() { return MainCamera; }
+    const CameraObject& GetMainCamera() const { return MainCamera; }
 };
 
 BOOL Scene::CreateDeviceDependentResources()
@@ -51,12 +60,96 @@ float CurrentDegree = 0.f;
 
 void Scene::Update()
 {
+    static float Speed = 200.f;
+    static float Delta = 1.f / 60.f;
+    static float MinDistance = 1.f;
+    static float LerpSpeed = 2.f;
 
+    Object* User = Objects[0]; 
+    TransformComponent& UserTransform = User->GetTransform();
+    UserTransform.AddPosition(Vector2(InputManager::GetInstance()->GetXAxis(), InputManager::GetInstance()->GetYAxis()).GetNormalize() * Speed * Delta);
+
+    TransformComponent& CameraTransform = MainCamera.GetTransform(); 
+    Vector2 UserPosition = UserTransform.GetPosition();
+    Vector2 CameraPosition = CameraTransform.GetPosition();
+
+    if((UserPosition - CameraPosition).Squared() < MinDistance * MinDistance)
+    {
+        CameraTransform.SetPosition(UserPosition);
+    }
+    else
+    {
+        float Ratio = Math::CLAMP(0.1f, 1.f, LerpSpeed * Delta);
+        Vector2 NewCameraPosition = CameraPosition + (UserPosition - CameraPosition) * Ratio;
+        CameraTransform.SetPosition(NewCameraPosition);
+    }
 }
 
 void Scene::RenderScene(HWND hWnd, HDC hdc)
 {
+    RECT crt;
+    GetClientRect(hWnd, &crt);
 
+    int ViewWidth = crt.right - crt.left;
+    int ViewHeight = crt.bottom - crt.top;
+
+    for(int i=0; i<ViewHeight; i+= 25)
+    {
+        WindowsUtility::DrawLine(hdc, Vector2(0, i), Vector2(ViewWidth, i));
+    }
+
+    for(int i=0; i<ViewWidth; i+= 25)
+    {
+        WindowsUtility::DrawLine(hdc, Vector2(i, 0), Vector2(i, ViewHeight));
+    }
+
+    Object *User = Objects[0];
+    Object::ShapeType MeshType = User->GetShapeType();
+    if(MeshType == Object::Rectangle)
+    {
+
+        static const float SquareHalfSize = 0.5f;
+        static const size_t VertexCount = 4;
+        static const size_t TriangleCount = 2;
+
+        static const std::array<Vertex2D, VertexCount> RawVertices =
+        {
+            Vertex2D(Vector2(-SquareHalfSize, -SquareHalfSize)),
+            Vertex2D(Vector2(-SquareHalfSize, SquareHalfSize)),
+            Vertex2D(Vector2(SquareHalfSize, SquareHalfSize)),
+            Vertex2D(Vector2(SquareHalfSize, -SquareHalfSize))
+        };
+
+        static const std::array<size_t, TriangleCount * 3> Indices =
+        {
+          0, 1, 2,
+          0, 2, 3
+        };
+
+        static std::vector<Vertex2D> Vertices(VertexCount);
+
+        Vector2 Length = Vector2(50, 50);
+        Vector2 UserPosition = User->GetPosition();
+        Vector2 Center  = Vector2(ViewWidth / 2, ViewHeight / 2);
+        Vector2 CameraPosition = MainCamera.GetTransform().GetPosition();
+
+        // 확장이 필요한 시점이다.
+        // 카메라가 가지는 상대적인 뷰포트 공간을 표현하기 위해서는 별도의 DC와 비트맵이 필요하다.
+        // 이를 위해선 카메라 컴포넌트를 만들고 물체에 붙여야 한다.
+        for(size_t vi = 0; vi < VertexCount; vi++)
+        {
+            Vertices[vi].Position = CameraPosition + UserPosition + Length * RawVertices[vi].Position;
+        }
+
+        for(size_t ti = 0; ti < TriangleCount; ti++)
+        {
+            size_t bi = ti * 3;
+            WindowsUtility::DrawLine(hdc, Vertices[Indices[bi]].Position, Vertices[Indices[bi + 1]].Position);
+            WindowsUtility::DrawLine(hdc, Vertices[Indices[bi]].Position, Vertices[Indices[bi + 2]].Position);
+            WindowsUtility::DrawLine(hdc, Vertices[Indices[bi + 1]].Position, Vertices[Indices[bi + 2]].Position);
+        }
+
+    }
 }
 
 void Scene::CalculateLayout() 

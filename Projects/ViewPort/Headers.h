@@ -8,10 +8,13 @@
 #include <vector>
 #include <array>
 #include "..\\..\\CommonUtils\\include\\basewin.h"
-#include "..\\..\\CommonUtils\\include\\GraphicsScene.h"
 #include "..\\..\\CommonUtils\\include\\Math.h"
 #include "..\\..\\CommonUtils\\include\\Vector2.h"
+#include "..\\..\\CommonUtils\\include\\Vector3.h"
 #include "..\\..\\CommonUtils\\include\\Matrix2x2.h"
+#include "..\\..\\CommonUtils\\include\\Matrix3x3.h"
+#include "..\\..\\CommonUtils\\include\\TransformComponent.h"
+#include "..\\..\\CommonUtils\\include\\CameraObject.h"
 #include "..\\..\\CommonUtils\\include\\Object.h"
 #include "..\\..\\CommonUtils\\include\\InputManager.h"
 #include "..\\..\\CommonUtils\\include\\WindowsUtility.h"
@@ -19,5 +22,6 @@
 #include "..\\..\\CommonUtils\\include\\Color.h"
 #include "..\\..\\CommonUtils\\include\\ColorRef.h"
 #include "..\\..\\CommonUtils\\include\\Vertex2D.h"
+#include "..\\..\\CommonUtils\\include\\GraphicsScene.h"
 
 #endif
