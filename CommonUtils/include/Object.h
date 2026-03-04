@@ -2,6 +2,7 @@
 #define __OBJECT_H_
 #include "InputManager.h"
 #include "Vector2.h"
+#include "TransformComponent.h"
 
 class Object {
 public:
@@ -11,6 +12,8 @@ private:
     ShapeType Shape;
     Vector2 Position;
     Object *Target;
+
+    TransformComponent Transform;
 
     union {
         struct {
@@ -32,8 +35,16 @@ public :
     virtual ~Object() { }
 
 public:
-    virtual void Update() = 0;
-    virtual void Render(HWND hWnd, HDC hdc) = 0;
+    virtual void Update()
+    {
+
+    }
+    virtual void Render(HWND hWnd, HDC hdc)
+    {
+        (void)hWnd;
+        (void)hdc;
+
+    }
     void SetTarget(Object *_Target)
     {
         Target = _Target;   
@@ -95,6 +106,11 @@ public:
         *x = Position.x;
         *y = Position.y;
     }
+
+public:
+	TransformComponent& GetTransform() { return Transform; }
+	const TransformComponent& GetTransform() const { return Transform; }
+
 };
 
 #endif

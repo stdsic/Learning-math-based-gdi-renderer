@@ -6,6 +6,7 @@ class Scene : public GraphicsScene
 {
     static const int nObjects = 1;
     Object *Objects[nObjects];
+    HBITMAP hCameraBitmap;
 
     CameraObject MainCamera;
 
@@ -15,7 +16,7 @@ class Scene : public GraphicsScene
 	void DiscardDeviceDependentResources();
 
 public:
-    Scene()
+    Scene() : hCameraBitmap(NULL)
     {
         for(int i=0; i<nObjects; i++)
         {
@@ -31,6 +32,11 @@ public:
             {
                 delete Objects[i];
             }
+        }
+
+        if(hCameraBitmap != NULL)
+        {
+            DeleteObject(hCameraBitmap);
         }
     }
 
@@ -93,14 +99,22 @@ void Scene::RenderScene(HWND hWnd, HDC hdc)
     int ViewWidth = crt.right - crt.left;
     int ViewHeight = crt.bottom - crt.top;
 
+    HDC hMemDC = CreateCompatibleDC(hdc);
+    if(hCameraBitmap == NULL)
+    {
+        hCameraBitmap = CreateCompatibleBitmap(hdc, ViewWidth, ViewHeight);
+    }
+    HGDIOBJ hOld = SelectObject(hMemDC, hCameraBitmap);
+    FillRect(hMemDC, &crt, GetSysColorBrush(COLOR_WINDOW));
+    
     for(int i=0; i<ViewHeight; i+= 25)
     {
-        WindowsUtility::DrawLine(hdc, Vector2(0, i), Vector2(ViewWidth, i));
+        WindowsUtility::DrawLine(hMemDC, Vector2(0, i), Vector2(ViewWidth, i));
     }
 
     for(int i=0; i<ViewWidth; i+= 25)
     {
-        WindowsUtility::DrawLine(hdc, Vector2(i, 0), Vector2(i, ViewHeight));
+        WindowsUtility::DrawLine(hMemDC, Vector2(i, 0), Vector2(i, ViewHeight));
     }
 
     Object *User = Objects[0];
@@ -128,27 +142,31 @@ void Scene::RenderScene(HWND hWnd, HDC hdc)
 
         static std::vector<Vertex2D> Vertices(VertexCount);
 
-        Vector2 Length = Vector2(50, 50);
-        Vector2 UserPosition = User->GetPosition();
-        Vector2 Center  = Vector2(ViewWidth / 2, ViewHeight / 2);
-        Vector2 CameraPosition = MainCamera.GetTransform().GetPosition();
+        // 여기서 변환 추가
+        // 행렬 및 벡터 설계 수정 필요
 
-        // 확장이 필요한 시점이다.
-        // 카메라가 가지는 상대적인 뷰포트 공간을 표현하기 위해서는 별도의 DC와 비트맵이 필요하다.
-        // 이를 위해선 카메라 컴포넌트를 만들고 물체에 붙여야 한다.
+        // 1. 플레이어 이동
+        // 2. 화면 중앙에 카메라 고정
         for(size_t vi = 0; vi < VertexCount; vi++)
         {
-            Vertices[vi].Position = CameraPosition + UserPosition + Length * RawVertices[vi].Position;
+            Vertices[vi].Position = UserPosition + Length * RawVertices[vi].Position;
         }
 
         for(size_t ti = 0; ti < TriangleCount; ti++)
         {
             size_t bi = ti * 3;
-            WindowsUtility::DrawLine(hdc, Vertices[Indices[bi]].Position, Vertices[Indices[bi + 1]].Position);
-            WindowsUtility::DrawLine(hdc, Vertices[Indices[bi]].Position, Vertices[Indices[bi + 2]].Position);
-            WindowsUtility::DrawLine(hdc, Vertices[Indices[bi + 1]].Position, Vertices[Indices[bi + 2]].Position);
+            WindowsUtility::DrawLine(hMemDC, Vertices[Indices[bi]].Position, Vertices[Indices[bi + 1]].Position);
+            WindowsUtility::DrawLine(hMemDC, Vertices[Indices[bi]].Position, Vertices[Indices[bi + 2]].Position);
+            WindowsUtility::DrawLine(hMemDC, Vertices[Indices[bi + 1]].Position, Vertices[Indices[bi + 2]].Position);
         }
 
+        BITMAP bmp;
+        GetObject(hCameraBitmap, sizeof(BITMAP), &bmp);
+
+        // StretchBlt(hdc, CameraPosition.x, CameraPosition.y, bmp.bmWidth, bmp.bmHeight, hMemDC, 0, 0, bmp.bmWidth, bmp.bmHeight, SRCCOPY);
+
+        SelectObject(hMemDC, hOld);
+        DeleteDC(hMemDC);
     }
 }
 
